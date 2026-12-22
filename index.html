@@ -1,0 +1,249 @@
+html_content = """<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оцінювання якості освітньої комунікації</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        .survey-card {
+            max-width: 720px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        }
+        h2 {
+            margin: 0 0 8px 0;
+            font-size: 20px;
+            color: #0f172a;
+        }
+        .subtitle {
+            margin: 0 0 20px 0;
+            font-size: 13px;
+            color: #475569;
+        }
+        .question-block {
+            padding: 14px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .question-block:last-of-type {
+            border-bottom: none;
+        }
+        .q-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #1e293b;
+        }
+        .q-hint {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+        .scale-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .scale-labels {
+            font-size: 11px;
+            color: #64748b;
+            width: 85px;
+        }
+        .scale-labels.right {
+            text-align: right;
+        }
+        input[type="range"] {
+            flex: 1;
+            accent-color: #16a34a;
+            cursor: pointer;
+        }
+        .score-badge {
+            min-width: 34px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 13px;
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 4px 6px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-row {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary {
+            background: #1e293b;
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background: #0f172a;
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+        .result-box {
+            display: none;
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+        }
+        .result-score {
+            font-size: 24px;
+            font-weight: 800;
+            color: #16a34a;
+            margin-bottom: 6px;
+        }
+        .result-text {
+            font-size: 13px;
+            color: #334155;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="survey-card">
+    <h2>Оцінка зворотного зв’язку за даними таблиці</h2>
+    <p class="subtitle">Оцініть кожен критерій від 1 до 10, спираючись на дати, частоту та зміст коментарів у календарі.</p>
+
+    <form id="eduSurvey">
+        <!-- Критерій 1 -->
+        <div class="question-block">
+            <div class="q-title">1. Своєчасність зворотного зв’язку</div>
+            <div class="q-hint">Наскільки оперативно з’являлися коментарі відносно дат проведення уроків і термінів здачі робіт?</div>
+            <div class="scale-row">
+                <span class="scale-labels">1 — із великим запізненням</span>
+                <input type="range" min="1" max="10" value="5" id="q1" oninput="updateVal('q1', 'v1')">
+                <span class="scale-labels right">10 — завжди вчасно</span>
+                <span class="score-badge" id="v1">5</span>
+            </div>
+        </div>
+
+        <!-- Критерій 2 -->
+        <div class="question-block">
+            <div class="q-title">2. Регулярність комунікації</div>
+            <div class="q-hint">Наскільки рівномірно розподілені коментарі протягом періоду з 1 вересня по 22 грудня?</div>
+            <div class="scale-row">
+                <span class="scale-labels">1 — поодинокі спалахи</span>
+                <input type="range" min="1" max="10" value="5" id="q2" oninput="updateVal('q2', 'v2')">
+                <span class="scale-labels right">10 — стабільна підтримка</span>
+                <span class="score-badge" id="v2">5</span>
+            </div>
+        </div>
+
+        <!-- Критерій 3 -->
+        <div class="question-block">
+            <div class="q-title">3. Конструктивність та конкретність коментарів</div>
+            <div class="q-hint">Чи зрозуміло з тексту коментарів, що саме потрібно виправити, як це зробити і чому виникла проблема?</div>
+            <div class="scale-row">
+                <span class="scale-labels">1 — лише емоції / питання</span>
+                <input type="range" min="1" max="10" value="5" id="q3" oninput="updateVal('q3', 'v3')">
+                <span class="scale-labels right">10 — чіткі рекомендації</span>
+                <span class="score-badge" id="v3">5</span>
+            </div>
+        </div>
+
+        <!-- Критерій 4 -->
+        <div class="question-block">
+            <div class="q-title">4. Тон спілкування та повага</div>
+            <div class="q-hint">Наскільки спокійно, професійно й мотивувально сформульовані звернення до учня?</div>
+            <div class="scale-row">
+                <span class="scale-labels">1 — тиск / докори</span>
+                <input type="range" min="1" max="10" value="5" id="q4" oninput="updateVal('q4', 'v4')">
+                <span class="scale-labels right">10 — підтримка й повага</span>
+                <span class="score-badge" id="v4">5</span>
+            </div>
+        </div>
+
+        <!-- Критерій 5 -->
+        <div class="question-block">
+            <div class="q-title">5. Передбачуваність правил гри</div>
+            <div class="q-hint">Чи сприяє такий ритм перевірок формуванню зрозумілого й стабільного робочого графіка для школяра?</div>
+            <div class="scale-row">
+                <span class="scale-labels">1 — хаотично</span>
+                <input type="range" min="1" max="10" value="5" id="q5" oninput="updateVal('q5', 'v5')">
+                <span class="scale-labels right">10 — чітко й системно</span>
+                <span class="score-badge" id="v5">5</span>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="calculateResult()">Показати підсумок</button>
+            <button type="button" class="btn-secondary" onclick="resetSurvey()">Скинути</button>
+        </div>
+    </form>
+
+    <div class="result-box" id="resultBox">
+        <div class="result-score" id="avgScore">0 / 10</div>
+        <p class="result-text" id="resultSummary"></p>
+    </div>
+</div>
+
+<script>
+    function updateVal(inputId, badgeId) {
+        const val = document.getElementById(inputId).value;
+        document.getElementById(badgeId).textContent = val;
+    }
+
+    function calculateResult() {
+        const ids = ['q1', 'q2', 'q3', 'q4', 'q5'];
+        let sum = 0;
+        ids.forEach(id => sum += parseInt(document.getElementById(id).value, 10));
+        const avg = (sum / ids.length).toFixed(1);
+
+        document.getElementById('avgScore').textContent = `Середня оцінка: ${avg} / 10`;
+
+        let text = '';
+        if (avg < 4) {
+            text = 'Низька оцінка вказує на серйозні питання до своєчасності, системності або формату зворотного зв’язку. Можливо, варто обговорити це напряму з учителем, класним керівником або адміністрацією школи для узгодження зрозумілих правил комунікації.';
+        } else if (avg < 7) {
+            text = 'Середня оцінка свідчить, що комунікація має як зрозумілі моменти, так і зони для покращення (наприклад, регулярність або чіткість коментарів).';
+        } else {
+            text = 'Висока оцінка означає, що за обраними критеріями зворотний зв’язок сприймається як послідовний, зрозумілий і конструктивний.';
+        }
+
+        document.getElementById('resultSummary').textContent = text;
+        document.getElementById('resultBox').style.display = 'block';
+    }
+
+    function resetSurvey() {
+        const ids = ['q1', 'q2', 'q3', 'q4', 'q5'];
+        ids.forEach((id, idx) => {
+            document.getElementById(id).value = 5;
+            document.getElementById('v' + (idx + 1)).textContent = '5';
+        });
+        document.getElementById('resultBox').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
+"""
+
+with open("communication_survey.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("File created: communication_survey.html")
