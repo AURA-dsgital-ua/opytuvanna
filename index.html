@@ -1,249 +1,383 @@
-html_content = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Оцінювання якості освітньої комунікації</title>
-    <style>
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background: #f8fafc;
-            color: #1e293b;
-            padding: 20px;
-            line-height: 1.5;
-        }
-        .survey-card {
-            max-width: 720px;
-            margin: 0 auto;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 24px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-        }
-        h2 {
-            margin: 0 0 8px 0;
-            font-size: 20px;
-            color: #0f172a;
-        }
-        .subtitle {
-            margin: 0 0 20px 0;
-            font-size: 13px;
-            color: #475569;
-        }
-        .question-block {
-            padding: 14px 0;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        .question-block:last-of-type {
-            border-bottom: none;
-        }
-        .q-title {
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 4px;
-            color: #1e293b;
-        }
-        .q-hint {
-            font-size: 12px;
-            color: #64748b;
-            margin-bottom: 10px;
-        }
-        .scale-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .scale-labels {
-            font-size: 11px;
-            color: #64748b;
-            width: 85px;
-        }
-        .scale-labels.right {
-            text-align: right;
-        }
-        input[type="range"] {
-            flex: 1;
-            accent-color: #16a34a;
-            cursor: pointer;
-        }
-        .score-badge {
-            min-width: 34px;
-            text-align: center;
-            font-weight: 700;
-            font-size: 13px;
-            background: #f1f5f9;
-            color: #0f172a;
-            padding: 4px 6px;
-            border-radius: 6px;
-            border: 1px solid #cbd5e1;
-        }
-        .btn-row {
-            margin-top: 20px;
-            display: flex;
-            gap: 10px;
-        }
-        button {
-            padding: 10px 18px;
-            font-size: 14px;
-            font-weight: 600;
-            border-radius: 6px;
-            cursor: pointer;
-            border: none;
-        }
-        .btn-primary {
-            background: #1e293b;
-            color: #ffffff;
-        }
-        .btn-primary:hover {
-            background: #0f172a;
-        }
-        .btn-secondary {
-            background: #e2e8f0;
-            color: #334155;
-        }
-        .result-box {
-            display: none;
-            margin-top: 20px;
-            padding: 16px;
-            border-radius: 8px;
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-        }
-        .result-score {
-            font-size: 24px;
-            font-weight: 800;
-            color: #16a34a;
-            margin-bottom: 6px;
-        }
-        .result-text {
-            font-size: 13px;
-            color: #334155;
-            margin: 0;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Оцінювання якості освітньої комунікації</title>
+  <!-- Tailwind CSS для сучасної адаптивної верстки -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифт Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Базові стилі сторінки та шрифту */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Кастомне оформлення повзунків (range sliders) із зеленим акцентом */
+    input[type="range"].criteria-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].criteria-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #16a34a;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="range"].criteria-slider::-webkit-slider-thumb:hover {
+      background: #15803d;
+      transform: scale(1.08);
+    }
+
+    input[type="range"].criteria-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #16a34a;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="range"].criteria-slider:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.25);
+    }
+
+    /* Плавна поява блоку підсумку */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-animate {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen flex items-start sm:items-center justify-center px-3 py-6 sm:px-6 sm:py-10 antialiased">
+  <!-- Головна картка опитувальника -->
+  <main class="w-full max-w-3xl bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-8">
+    <!-- Заголовок -->
+    <header class="mb-6 pb-5 border-b border-slate-100">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 border border-green-200 text-green-800 text-xs font-semibold mb-3">
+        <span class="w-2 h-2 rounded-full bg-green-600"></span>
+        Інтерактивна самооцінка • шкала 1–10
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+        Оцінювання якості освітньої комунікації
+      </h1>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        Оцініть кожен із п’яти критеріїв від <span class="font-semibold text-slate-800">1</span> до <span class="font-semibold text-slate-800">10</span>, спираючись на дати, частоту та зміст коментарів у таблиці. Це допоможе сформувати власний неупереджений погляд на якість зворотного зв’язку.
+      </p>
+    </header>
 
-<div class="survey-card">
-    <h2>Оцінка зворотного зв’язку за даними таблиці</h2>
-    <p class="subtitle">Оцініть кожен критерій від 1 до 10, спираючись на дати, частоту та зміст коментарів у календарі.</p>
-
-    <form id="eduSurvey">
-        <!-- Критерій 1 -->
-        <div class="question-block">
-            <div class="q-title">1. Своєчасність зворотного зв’язку</div>
-            <div class="q-hint">Наскільки оперативно з’являлися коментарі відносно дат проведення уроків і термінів здачі робіт?</div>
-            <div class="scale-row">
-                <span class="scale-labels">1 — із великим запізненням</span>
-                <input type="range" min="1" max="10" value="5" id="q1" oninput="updateVal('q1', 'v1')">
-                <span class="scale-labels right">10 — завжди вчасно</span>
-                <span class="score-badge" id="v1">5</span>
-            </div>
+    <!-- Форма опитувальника -->
+    <form id="eduSurveyForm" class="space-y-6" novalidate>
+      <!-- Критерій 1 -->
+      <div class="pb-5 border-b border-slate-100">
+        <div class="flex items-start justify-between gap-3 mb-1">
+          <label for="q1" class="text-sm sm:text-base font-semibold text-slate-900">
+            1. Своєчасність зворотного зв’язку
+          </label>
+          <span
+            id="v1"
+            class="shrink-0 min-w-[38px] text-center font-bold text-sm bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-lg"
+            aria-live="polite"
+          >5</span>
         </div>
-
-        <!-- Критерій 2 -->
-        <div class="question-block">
-            <div class="q-title">2. Регулярність комунікації</div>
-            <div class="q-hint">Наскільки рівномірно розподілені коментарі протягом періоду з 1 вересня по 22 грудня?</div>
-            <div class="scale-row">
-                <span class="scale-labels">1 — поодинокі спалахи</span>
-                <input type="range" min="1" max="10" value="5" id="q2" oninput="updateVal('q2', 'v2')">
-                <span class="scale-labels right">10 — стабільна підтримка</span>
-                <span class="score-badge" id="v2">5</span>
-            </div>
+        <p class="text-xs sm:text-sm text-slate-500 mb-3">
+          Наскільки оперативно з’являлися коментарі відносно дат проведення уроків і термінів здачі робіт?
+        </p>
+        <div class="space-y-1.5">
+          <input
+            type="range"
+            id="q1"
+            min="1"
+            max="10"
+            value="5"
+            class="criteria-slider"
+            oninput="updateSliderValue('q1', 'v1')"
+          />
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500">
+            <span>1 — із великим запізненням</span>
+            <span class="text-right">10 — завжди вчасно</span>
+          </div>
         </div>
+      </div>
 
-        <!-- Критерій 3 -->
-        <div class="question-block">
-            <div class="q-title">3. Конструктивність та конкретність коментарів</div>
-            <div class="q-hint">Чи зрозуміло з тексту коментарів, що саме потрібно виправити, як це зробити і чому виникла проблема?</div>
-            <div class="scale-row">
-                <span class="scale-labels">1 — лише емоції / питання</span>
-                <input type="range" min="1" max="10" value="5" id="q3" oninput="updateVal('q3', 'v3')">
-                <span class="scale-labels right">10 — чіткі рекомендації</span>
-                <span class="score-badge" id="v3">5</span>
-            </div>
+      <!-- Критерій 2 -->
+      <div class="pb-5 border-b border-slate-100">
+        <div class="flex items-start justify-between gap-3 mb-1">
+          <label for="q2" class="text-sm sm:text-base font-semibold text-slate-900">
+            2. Регулярність комунікації
+          </label>
+          <span
+            id="v2"
+            class="shrink-0 min-w-[38px] text-center font-bold text-sm bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-lg"
+            aria-live="polite"
+          >5</span>
         </div>
+        <p class="text-xs sm:text-sm text-slate-500 mb-3">
+          Наскільки рівномірно розподілені коментарі протягом усього періоду навчання?
+        </p>
+        <div class="space-y-1.5">
+          <input
+            type="range"
+            id="q2"
+            min="1"
+            max="10"
+            value="5"
+            class="criteria-slider"
+            oninput="updateSliderValue('q2', 'v2')"
+          />
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500">
+            <span>1 — поодинокі спалахи</span>
+            <span class="text-right">10 — стабільна підтримка</span>
+          </div>
+        </div>
+      </div>
 
-        <!-- Критерій 4 -->
-        <div class="question-block">
-            <div class="q-title">4. Тон спілкування та повага</div>
-            <div class="q-hint">Наскільки спокійно, професійно й мотивувально сформульовані звернення до учня?</div>
-            <div class="scale-row">
-                <span class="scale-labels">1 — тиск / докори</span>
-                <input type="range" min="1" max="10" value="5" id="q4" oninput="updateVal('q4', 'v4')">
-                <span class="scale-labels right">10 — підтримка й повага</span>
-                <span class="score-badge" id="v4">5</span>
-            </div>
+      <!-- Критерій 3 -->
+      <div class="pb-5 border-b border-slate-100">
+        <div class="flex items-start justify-between gap-3 mb-1">
+          <label for="q3" class="text-sm sm:text-base font-semibold text-slate-900">
+            3. Конструктивність та конкретність коментарів
+          </label>
+          <span
+            id="v3"
+            class="shrink-0 min-w-[38px] text-center font-bold text-sm bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-lg"
+            aria-live="polite"
+          >5</span>
         </div>
+        <p class="text-xs sm:text-sm text-slate-500 mb-3">
+          Чи зрозуміло з тексту коментарів, що саме потрібно виправити, як це зробити і чому виникла проблема?
+        </p>
+        <div class="space-y-1.5">
+          <input
+            type="range"
+            id="q3"
+            min="1"
+            max="10"
+            value="5"
+            class="criteria-slider"
+            oninput="updateSliderValue('q3', 'v3')"
+          />
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500">
+            <span>1 — лише емоції / питання</span>
+            <span class="text-right">10 — чіткі рекомендації</span>
+          </div>
+        </div>
+      </div>
 
-        <!-- Критерій 5 -->
-        <div class="question-block">
-            <div class="q-title">5. Передбачуваність правил гри</div>
-            <div class="q-hint">Чи сприяє такий ритм перевірок формуванню зрозумілого й стабільного робочого графіка для школяра?</div>
-            <div class="scale-row">
-                <span class="scale-labels">1 — хаотично</span>
-                <input type="range" min="1" max="10" value="5" id="q5" oninput="updateVal('q5', 'v5')">
-                <span class="scale-labels right">10 — чітко й системно</span>
-                <span class="score-badge" id="v5">5</span>
-            </div>
+      <!-- Критерій 4 -->
+      <div class="pb-5 border-b border-slate-100">
+        <div class="flex items-start justify-between gap-3 mb-1">
+          <label for="q4" class="text-sm sm:text-base font-semibold text-slate-900">
+            4. Тон спілкування та повага
+          </label>
+          <span
+            id="v4"
+            class="shrink-0 min-w-[38px] text-center font-bold text-sm bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-lg"
+            aria-live="polite"
+          >5</span>
         </div>
+        <p class="text-xs sm:text-sm text-slate-500 mb-3">
+          Наскільки спокійно, професійно й мотивувально сформульовані звернення до учня?
+        </p>
+        <div class="space-y-1.5">
+          <input
+            type="range"
+            id="q4"
+            min="1"
+            max="10"
+            value="5"
+            class="criteria-slider"
+            oninput="updateSliderValue('q4', 'v4')"
+          />
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500">
+            <span>1 — тиск / докори</span>
+            <span class="text-right">10 — підтримка й повага</span>
+          </div>
+        </div>
+      </div>
 
-        <div class="btn-row">
-            <button type="button" class="btn-primary" onclick="calculateResult()">Показати підсумок</button>
-            <button type="button" class="btn-secondary" onclick="resetSurvey()">Скинути</button>
+      <!-- Критерій 5 -->
+      <div class="pb-2">
+        <div class="flex items-start justify-between gap-3 mb-1">
+          <label for="q5" class="text-sm sm:text-base font-semibold text-slate-900">
+            5. Передбачуваність правил гри
+          </label>
+          <span
+            id="v5"
+            class="shrink-0 min-w-[38px] text-center font-bold text-sm bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-lg"
+            aria-live="polite"
+          >5</span>
         </div>
+        <p class="text-xs sm:text-sm text-slate-500 mb-3">
+          Чи сприяє такий ритм перевірок формуванню зрозумілого й стабільного робочого графіка для школяра?
+        </p>
+        <div class="space-y-1.5">
+          <input
+            type="range"
+            id="q5"
+            min="1"
+            max="10"
+            value="5"
+            class="criteria-slider"
+            oninput="updateSliderValue('q5', 'v5')"
+          />
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500">
+            <span>1 — хаотично</span>
+            <span class="text-right">10 — чітко й системно</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Кнопки дій -->
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        <button
+          type="button"
+          onclick="calculateSurveyResult()"
+          class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer"
+        >
+          Показати підсумок
+        </button>
+        <button
+          type="button"
+          onclick="resetSurvey()"
+          class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-colors cursor-pointer"
+        >
+          Скинути
+        </button>
+      </div>
     </form>
 
-    <div class="result-box" id="resultBox">
-        <div class="result-score" id="avgScore">0 / 10</div>
-        <p class="result-text" id="resultSummary"></p>
-    </div>
-</div>
+    <!-- Блок результату (прихований до натискання "Показати підсумок") -->
+    <section
+      id="resultBox"
+      class="hidden mt-6 p-5 rounded-xl border border-slate-200 bg-slate-50 result-animate"
+      aria-live="polite"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Підсумкова оцінка
+        </span>
+        <span
+          id="avgScore"
+          class="text-2xl font-extrabold text-green-700"
+        >0.0 / 10</span>
+      </div>
 
-<script>
-    function updateVal(inputId, badgeId) {
-        const val = document.getElementById(inputId).value;
-        document.getElementById(badgeId).textContent = val;
+      <!-- Візуальний індикатор середнього балу -->
+      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-3">
+        <div
+          id="avgProgressBar"
+          class="h-full bg-green-600 rounded-full transition-all duration-300"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <p id="resultSummary" class="text-sm text-slate-700 leading-relaxed"></p>
+    </section>
+  </main>
+
+  <script>
+    // Ідентифікатори повзунків та відповідних бейджів
+    const CRITERIA_IDS = [
+      { input: 'q1', badge: 'v1' },
+      { input: 'q2', badge: 'v2' },
+      { input: 'q3', badge: 'v3' },
+      { input: 'q4', badge: 'v4' },
+      { input: 'q5', badge: 'v5' }
+    ];
+
+    /**
+     * Оновлює числове значення на бейджі під час переміщення повзунка
+     */
+    function updateSliderValue(inputId, badgeId) {
+      const inputEl = document.getElementById(inputId);
+      const badgeEl = document.getElementById(badgeId);
+      if (inputEl && badgeEl) {
+        badgeEl.textContent = inputEl.value;
+      }
     }
 
-    function calculateResult() {
-        const ids = ['q1', 'q2', 'q3', 'q4', 'q5'];
-        let sum = 0;
-        ids.forEach(id => sum += parseInt(document.getElementById(id).value, 10));
-        const avg = (sum / ids.length).toFixed(1);
+    /**
+     * Обчислює середню оцінку за 5 критеріями та показує нейтральний підсумок
+     */
+    function calculateSurveyResult() {
+      let sum = 0;
+      CRITERIA_IDS.forEach(({ input }) => {
+        const val = parseInt(document.getElementById(input).value, 10);
+        sum += isNaN(val) ? 5 : val;
+      });
 
-        document.getElementById('avgScore').textContent = `Середня оцінка: ${avg} / 10`;
+      const avg = sum / CRITERIA_IDS.length;
+      const avgFormatted = avg.toFixed(1);
 
-        let text = '';
-        if (avg < 4) {
-            text = 'Низька оцінка вказує на серйозні питання до своєчасності, системності або формату зворотного зв’язку. Можливо, варто обговорити це напряму з учителем, класним керівником або адміністрацією школи для узгодження зрозумілих правил комунікації.';
-        } else if (avg < 7) {
-            text = 'Середня оцінка свідчить, що комунікація має як зрозумілі моменти, так і зони для покращення (наприклад, регулярність або чіткість коментарів).';
-        } else {
-            text = 'Висока оцінка означає, що за обраними критеріями зворотний зв’язок сприймається як послідовний, зрозумілий і конструктивний.';
-        }
+      const scoreEl = document.getElementById('avgScore');
+      const barEl = document.getElementById('avgProgressBar');
+      const summaryEl = document.getElementById('resultSummary');
+      const resultBox = document.getElementById('resultBox');
 
-        document.getElementById('resultSummary').textContent = text;
-        document.getElementById('resultBox').style.display = 'block';
+      scoreEl.textContent = `${avgFormatted} / 10`;
+      barEl.style.width = `${Math.min(100, Math.max(0, avg * 10))}%`;
+
+      let summaryText = '';
+      if (avg < 4) {
+        summaryText =
+          'Низька оцінка вказує на серйозні питання до своєчасності, системності або формату зворотного зв’язку. Можливо, варто спокійно обговорити це з учителем, класним керівником або адміністрацією закладу освіти, щоб узгодити зрозумілі та взаємні правила комунікації.';
+      } else if (avg < 7) {
+        summaryText =
+          'Середня оцінка свідчить, що комунікація має як зрозумілі моменти, так і помітні зони для покращення — наприклад, регулярність, передбачуваність термінів або конкретність коментарів.';
+      } else {
+        summaryText =
+          'Висока оцінка означає, що за обраними критеріями зворотний зв’язок сприймається як послідовний, зрозумілий і конструктивний.';
+      }
+
+      summaryEl.textContent = summaryText;
+      resultBox.classList.remove('hidden');
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
+    /**
+     * Скидає всі повзунки на значення за замовчуванням (5) та приховує блок результату
+     */
     function resetSurvey() {
-        const ids = ['q1', 'q2', 'q3', 'q4', 'q5'];
-        ids.forEach((id, idx) => {
-            document.getElementById(id).value = 5;
-            document.getElementById('v' + (idx + 1)).textContent = '5';
-        });
-        document.getElementById('resultBox').style.display = 'none';
+      CRITERIA_IDS.forEach(({ input, badge }) => {
+        const inputEl = document.getElementById(input);
+        const badgeEl = document.getElementById(badge);
+        if (inputEl) inputEl.value = 5;
+        if (badgeEl) badgeEl.textContent = '5';
+      });
+      document.getElementById('resultBox').classList.add('hidden');
     }
-</script>
-
+  </script>
 </body>
 </html>
-"""
-
-with open("communication_survey.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print("File created: communication_survey.html")
